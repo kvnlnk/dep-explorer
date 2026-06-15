@@ -1,0 +1,17 @@
+{
+  "name": "dep-explorer-site",
+  "version": "1.0.0",
+  "description": "dep-explorer — interactive dependency graph visualizer landing page",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["dependencies", "graph", "visualizer", "npm"],
+  "author": "kvnlnk",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^8.0.16"
+  }
+}

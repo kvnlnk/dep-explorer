@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dep-explorer — see your dependencies</title>
+  <meta name="description" content="Interactive dependency graph visualizer. Paste a package.json, fetch from GitHub, or explore any npm package's dependency tree." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='none' stroke='%233b82f6' stroke-width='2'/><circle cx='10' cy='10' r='3' fill='%233b82f6'/><circle cx='22' cy='12' r='2.5' fill='%23f59e0b'/><circle cx='14' cy='24' r='2.5' fill='%233b82f6'/><line x1='12' y1='12' x2='20' y2='12' stroke='%233b82f6' stroke-width='1.5' opacity='0.6'/><line x1='16' y1='14' x2='14' y2='22' stroke='%233b82f6' stroke-width='1.5' opacity='0.6'/></svg>" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#hero" class="skip-link" aria-label="Skip to main content">Skip to content</a>
+
+  <!-- Navigation -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="nav__inner">
+      <a href="#" class="nav__logo" aria-label="dep-explorer home">
+        <span class="nav__logo-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2" />
+            <circle cx="10" cy="10" r="3" fill="currentColor" />
+            <circle cx="22" cy="12" r="2.5" fill="currentColor" opacity="0.7" />
+            <circle cx="14" cy="24" r="2.5" fill="currentColor" opacity="0.7" />
+            <line x1="12" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="1.5" opacity="0.4" />
+            <line x1="16" y1="14" x2="14" y2="22" stroke="currentColor" stroke-width="1.5" opacity="0.4" />
+          </svg>
+        </span>
+        <span class="nav__logo-text">dep-explorer</span>
+      </a>
+      <div class="nav__links">
+        <a href="#features" class="nav__link">Features</a>
+        <a href="#how-it-works" class="nav__link">How it works</a>
+        <a href="#usage" class="nav__link">Usage</a>
+        <a href="https://github.com/kvnlnk/dep-explorer" class="nav__link nav__link--icon" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero" class="hero" aria-label="Hero section">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="hero__grid" aria-hidden="true"></div>
+    <div class="hero__inner">
+      <h1 class="hero__title">dep-explorer</h1>
+      <p class="hero__tagline">see your dependencies</p>
+      <p class="hero__description">
+        Interactive dependency graph visualizer. Paste a <code>package.json</code>, fetch from any GitHub repo,
+        or search npm — then explore your dependency tree with force-directed graphs,
+        vulnerability detection, and full zoom/pan/drag.
+      </p>
+      <div class="hero__actions">
+        <a href="https://github.com/kvnlnk/dep-explorer" class="btn btn--primary" target="_blank" rel="noopener noreferrer">
+          Get started
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="#how-it-works" class="btn btn--secondary">How it works</a>
+      </div>
+    </div>
+    <!-- Hero graph visualization -->
+    <div class="hero-graph" aria-hidden="true">
+      <svg class="hero-graph__svg" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+        <!-- Edges -->
+        <line class="hero-graph__edge" x1="400" y1="80" x2="280" y2="200" />
+        <line class="hero-graph__edge" x1="400" y1="80" x2="520" y2="200" />
+        <line class="hero-graph__edge" x1="280" y1="200" x2="180" y2="320" />
+        <line class="hero-graph__edge" x1="280" y1="200" x2="360" y2="340" />
+        <line class="hero-graph__edge" x1="520" y1="200" x2="480" y2="340" />
+        <line class="hero-graph__edge" x1="520" y1="200" x2="620" y2="320" />
+        <line class="hero-graph__edge" x1="180" y1="320" x2="100" y2="420" />
+        <line class="hero-graph__edge" x1="360" y1="340" x2="300" y2="430" />
+        <line class="hero-graph__edge" x1="480" y1="340" x2="500" y2="430" />
+        <line class="hero-graph__edge" x1="620" y1="320" x2="700" y2="420" />
+        <line class="hero-graph__edge hero-graph__edge--vuln" x1="280" y1="200" x2="180" y2="320" />
+        <line class="hero-graph__edge hero-graph__edge--vuln" x1="360" y1="340" x2="300" y2="430" />
+        <!-- Nodes -->
+        <circle class="hero-graph__node hero-graph__node--root" cx="400" cy="80" r="28" />
+        <text class="hero-graph__label hero-graph__label--root" x="400" y="86">app</text>
+        <circle class="hero-graph__node hero-graph__node--primary" cx="280" cy="200" r="18" />
+        <text class="hero-graph__label" x="280" y="205">react</text>
+        <circle class="hero-graph__node hero-graph__node--primary" cx="520" cy="200" r="18" />
+        <text class="hero-graph__label" x="520" y="205">lodash</text>
+        <circle class="hero-graph__node hero-graph__node--secondary" cx="180" cy="320" r="14" />
+        <text class="hero-graph__label" x="180" y="325">scheduler</text>
+        <circle class="hero-graph__node hero-graph__node--vuln" cx="360" cy="340" r="14" />
+        <text class="hero-graph__label" x="360" y="345">debug</text>
+        <circle class="hero-graph__node hero-graph__node--secondary" cx="480" cy="340" r="14" />
+        <text class="hero-graph__label" x="480" y="345">fp</text>
+        <circle class="hero-graph__node hero-graph__node--secondary" cx="620" cy="320" r="14" />
+        <text class="hero-graph__label" x="620" y="325">utils</text>
+        <circle class="hero-graph__node hero-graph__node--leaf" cx="100" cy="420" r="10" />
+        <circle class="hero-graph__node hero-graph__node--leaf" cx="300" cy="430" r="10" />
+        <circle class="hero-graph__node hero-graph__node--leaf" cx="500" cy="430" r="10" />
+        <circle class="hero-graph__node hero-graph__node--leaf" cx="700" cy="420" r="10" />
+        <!-- Animated pulsing rings on the vulnerable node -->
+        <circle class="hero-graph__pulse" cx="360" cy="340" r="14" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="features" aria-labelledby="features-title">
+    <div class="features__inner">
+      <h2 id="features-title" class="section-title">Features</h2>
+      <p class="section-subtitle">Everything you need to explore and understand your dependency tree</p>
+      <div class="features__grid" role="list">
+        <article class="feature-card" role="listitem">
+          <div class="feature-card__icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="5" cy="12" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="12" r="2"/>
+              <line x1="12" y1="7" x2="12" y2="17"/><line x1="7" y1="12.5" x2="10" y2="11"/><line x1="17" y1="11" x2="14" y2="12.5"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">Force-directed graph</h3>
+          <p class="feature-card__desc">Physics-based layout that organises dependencies into a readable, organic tree. Nodes repel and edges attract for a natural view.</p>
+        </article>
+        <article class="feature-card" role="listitem">
+          <div class="feature-card__icon feature-card__icon--warn" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">Vulnerability detection</h3>
+          <p class="feature-card__desc">Known CVEs flagged directly on the graph. Amber-highlighted nodes and edges warn you about risky packages before you commit.</p>
+        </article>
+        <article class="feature-card" role="listitem">
+          <div class="feature-card__icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">Paste <code>package.json</code></h3>
+          <p class="feature-card__desc">Drop any <code>package.json</code> directly into the app. Instantly parsed and rendered as an interactive dependency graph.</p>
+        </article>
+        <article class="feature-card" role="listitem">
+          <div class="feature-card__icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><polyline points="2 12 22 12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">GitHub URL fetch</h3>
+          <p class="feature-card__desc">Point at any GitHub repo containing a <code>package.json</code>. dep-explorer fetches, parses, and visualises it in one click.</p>
+        </article>
+        <article class="feature-card" role="listitem">
+          <div class="feature-card__icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+              <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">Zoom, pan &amp; drag</h3>
+          <p class="feature-card__desc">Fluid canvas controls. Scroll to zoom, click-drag to pan, pick up individual nodes and reposition them as you explore.</p>
+        </article>
+        <article class="feature-card" role="listitem">
+          <div class="feature-card__icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">npm search</h3>
+          <p class="feature-card__desc">Search any npm package by name. Pull its dependency tree directly from the registry and start exploring immediately.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how-it-works" class="how-it-works" aria-labelledby="how-title">
+    <div class="how-it-works__inner">
+      <h2 id="how-title" class="section-title">How it works</h2>
+      <p class="section-subtitle">Three steps from source to insight</p>
+      <div class="steps" role="list">
+        <div class="step" role="listitem">
+          <div class="step__number" aria-hidden="true">1</div>
+          <div class="step__content">
+            <h3 class="step__title">Paste</h3>
+            <p class="step__desc">Drop a <code>package.json</code> URL, paste its contents, or search an npm package name.</p>
+          </div>
+          <div class="step__arrow" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+        </div>
+        <div class="step" role="listitem">
+          <div class="step__number" aria-hidden="true">2</div>
+          <div class="step__content">
+            <h3 class="step__title">Parse</h3>
+            <p class="step__desc">The dependency tree is resolved, checked against known CVEs, and prepared for visualisation.</p>
+          </div>
+          <div class="step__arrow" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+        </div>
+        <div class="step" role="listitem">
+          <div class="step__number" aria-hidden="true">3</div>
+          <div class="step__content">
+            <h3 class="step__title">Visualise</h3>
+            <p class="step__desc">Explore the force-directed graph. Zoom, pan, drag nodes, and spot vulnerabilities highlighted in amber.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Usage example -->
+  <section id="usage" class="usage" aria-labelledby="usage-title">
+    <div class="usage__inner">
+      <h2 id="usage-title" class="section-title">Usage</h2>
+      <p class="section-subtitle">Try it yourself — online or from the CLI</p>
+      <div class="usage__cards">
+        <div class="usage-card">
+          <h3 class="usage-card__title">Web app</h3>
+          <p class="usage-card__desc">Visit <strong>dep-explorer</strong> online, paste a <code>package.json</code>, and start exploring immediately — no install required.</p>
+          <a href="https://github.com/kvnlnk/dep-explorer" class="btn btn--primary btn--sm" target="_blank" rel="noopener noreferrer">Try online</a>
+        </div>
+        <div class="usage-card">
+          <h3 class="usage-card__title">CLI</h3>
+          <p class="usage-card__desc">Install globally and run locally:</p>
+          <div class="usage-card__code" role="region" aria-label="CLI installation command">
+            <pre><code>npm install -g dep-explorer
+dep-explorer ./package.json</code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="usage-example" role="region" aria-label="Example usage">
+        <h3 class="usage-example__title">Example output</h3>
+        <div class="usage-example__code">
+          <div class="usage-example__bar" aria-hidden="true">
+            <span class="usage-example__dot"></span>
+            <span class="usage-example__dot"></span>
+            <span class="usage-example__dot"></span>
+          </div>
+          <pre><code>$ dep-explorer https://github.com/facebook/react
+
+  ✓ Resolving dependencies for react@18.2.0
+  ✓ Checking 187 packages against CVE database
+  ⚠ 3 vulnerabilities found
+
+  ┌─────────────────────────────────────────┐
+  │            🌐  react (18.2.0)           │
+  │            ├── loose-envify             │
+  │            ├── scheduler (0.23.0)       │
+  │            └── prop-types               │
+  │                └── debug⚠               │
+  └─────────────────────────────────────────┘
+
+  Interactive graph opened in browser.</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <span class="footer__logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2" />
+            <circle cx="10" cy="10" r="3" fill="currentColor" />
+            <circle cx="22" cy="12" r="2.5" fill="currentColor" opacity="0.7" />
+            <circle cx="14" cy="24" r="2.5" fill="currentColor" opacity="0.7" />
+          </svg>
+        </span>
+        <span>dep-explorer</span>
+      </div>
+      <p class="footer__license">MIT &mdash; 2024 &middot; Built by <a href="https://github.com/kvnlnk" target="_blank" rel="noopener noreferrer">kvnlnk</a></p>
+      <nav class="footer__links" aria-label="Footer links">
+        <a href="https://github.com/kvnlnk/dep-explorer" target="_blank" rel="noopener noreferrer" class="footer__link" aria-label="dep-explorer GitHub repository">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
